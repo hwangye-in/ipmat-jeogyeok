@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>입맛저격 – 건대 일대 취향 맛집 추천</title>
+<meta name="description" content="건대·광진구 일대 식당을 개인 취향으로 추천하는 모바일 맛집 큐레이션 웹 애플리케이션입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f26a21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="입맛저격">
+<link id="pwa-manifest" rel="manifest">
+<style>
+:root{
+  --bg:#f7f8fa;--card:#ffffff;--ink:#1c2229;--sub:#616c78;--line:#e4e8ee;
+  --orange:#f26a21;--orange-soft:#fff2ea;--orange-line:#ffd1b8;--orange-deep:#d9530f;
+  --amber:#f59e0b;--ok:#247a57;--soft:#f9fafb;--hot:#d92d20;--hot-soft:#fff0ee;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.52}
+main{max-width:1120px;margin:0 auto;padding:10px 16px 96px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);padding:8px 0}
+.brand-home{display:inline-flex;align-items:baseline;gap:2px;cursor:pointer;background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left}
+.brand-home:hover h1{color:var(--orange-deep)}
+h1{font-size:23px;font-weight:900;margin:0;letter-spacing:-.025em;color:var(--ink);transition:color .14s ease}
+h1 .brand-dot{color:var(--orange)}
+h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.01em}
+h3{font-size:14px;font-weight:700;margin:12px 0 6px}
+.meta{font-size:13px;color:var(--sub)}
+.sbox{display:flex;gap:6px;flex:0 1 270px;min-width:0}
+.sbox input{flex:1;min-width:0;padding:8px 13px;border:1px solid var(--line);border-radius:99px;font:500 13.5px inherit;background:#fff;color:var(--ink)}
+.sbox input:focus{outline:2px solid rgba(242,106,33,.45);border-color:var(--orange)}
+.sbox button{flex:none;width:36px;height:36px;border-radius:50%;border:none;background:var(--orange);cursor:pointer;display:grid;place-items:center}
+.sbox button svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.hero{background:linear-gradient(135deg,#fff7f2 0%,#ffffff 58%,#ffece0 100%);border:1px solid var(--orange-line);color:var(--ink);border-radius:22px;padding:26px 22px;margin:12px 0 16px;box-shadow:0 8px 24px rgba(242,106,33,.08);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-36px;bottom:-36px;width:165px;height:165px;border-radius:50%;background:radial-gradient(circle,rgba(242,106,33,.22),transparent 72%);pointer-events:none}
+.hero-eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;background:var(--orange-soft);color:var(--orange-deep);border:1px solid var(--orange-line);padding:4px 10px;border-radius:99px;margin-bottom:10px}
+.hero-title{font-size:24px;font-weight:900;line-height:1.32;margin:0 0 8px;letter-spacing:-.02em;color:var(--ink)}
+.hero-desc{font-size:14px;color:var(--sub);margin:0 0 18px;max-width:620px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btn{padding:11px 18px;border-radius:12px;border:none;font:700 14px inherit;cursor:pointer;transition:transform .14s ease,filter .14s ease,background .14s ease}
+.hero-btn:hover{transform:translateY(-1px)}
+.hero-btn.main{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(242,106,33,.25)}
+.hero-btn.main:hover{background:var(--orange-deep)}
+.hero-btn.sub{background:#fff;color:var(--orange-deep);border:1px solid var(--orange-line)}
+.hero-btn.sub:hover{background:var(--orange-soft)}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:760px){.home-grid{grid-template-columns:1fr}}
+.stat-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:0 3px 12px rgba(28,34,41,.04)}
+.stat-label{font-size:12px;font-weight:700;color:var(--orange-deep);margin-bottom:4px}
+.stat-val{font-size:16px;font-weight:800;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin:14px 0}
+@media(max-width:820px){.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}.grid>.card{flex:0 0 88%;scroll-snap-align:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(28,34,41,.04);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.card:hover{box-shadow:0 8px 22px rgba(28,34,41,.07)}
+.visit-item{cursor:pointer}
+.visit-item:hover{border-color:var(--orange);background:#fffdfb}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.badge{display:inline-block;font-size:11px;font-weight:800;color:var(--ok);background:rgba(36,122,87,.1);padding:2px 8px;border-radius:99px;margin-bottom:4px}
+.badge.adj{color:var(--orange-deep);background:var(--orange-soft);border:1px solid var(--orange-line)}
+.match{font-weight:900;color:var(--orange-deep);font-size:14px;white-space:nowrap;background:var(--orange-soft);border:1px solid var(--orange-line);padding:4px 9px;border-radius:99px}
+.menu{border-left:4px solid var(--orange);padding:4px 10px;margin:8px 0;background:var(--orange-soft);border-radius:0 8px 8px 0}
+.menu b{font-size:14px}
+.spice{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:5px;padding:4px 8px;border-radius:8px;background:var(--hot-soft);border:1px solid #ffd0ca;font-size:12.5px;color:var(--hot)}
+.spice .pep{font-size:15px;letter-spacing:-2px;line-height:1}
+.spice b{font-size:12.5px;font-weight:800}
+.spice span.q{color:var(--ink)}
+.spice.mild{background:#f3f6f4;border-color:var(--line);color:var(--sub)}
+.spice.mild .pep{opacity:.35;filter:grayscale(1)}
+.broth{height:8px;border-radius:99px;margin:10px 0 3px;background:linear-gradient(90deg,#ffe8d6,#ff9b54,#9a3412)}
+.broth i{display:block;height:8px;width:8px;border-radius:50%;background:var(--ink);border:2px solid var(--card);position:relative}
+.bl{display:flex;justify-content:space-between}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;background:#f1f3f6;color:var(--sub);border:1px solid transparent}
+.tag.hit{background:var(--orange-soft);border-color:var(--orange-line);color:var(--orange-deep);font-weight:700}
+.tag.ok{color:var(--ok);font-weight:700;background:rgba(36,122,87,.1)}
+.tag.price{color:var(--ink);font-weight:700;background:#fff;border-color:var(--line)}
+.why{font-size:13.5px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:10px 0}
+.row{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 13.5px inherit;cursor:pointer;transition:background .15s ease,transform .12s ease,border-color .15s ease,color .15s ease}
+.btn:hover{border-color:var(--orange);color:var(--orange-deep)}
+.btn:active{transform:scale(.99)}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.pri:hover{background:var(--orange-deep);border-color:var(--orange-deep);color:#fff}
+.btn.on-orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.on-orange:hover{background:var(--orange-deep);border-color:var(--orange-deep);color:#fff}
+.btn.save{flex:0 0 auto;min-width:78px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn.save.saved{background:var(--orange-soft);border-color:var(--orange);color:var(--orange-deep)}
+.btn.save svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.save.saved svg{fill:var(--orange);stroke:var(--orange)}
+.btn.ico{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:500;cursor:pointer;margin:0 6px 6px 0;transition:all .14s ease}
+.chip:hover{border-color:var(--orange);color:var(--orange-deep);transform:translateY(-1px)}
+.chip.hot{border-color:var(--orange-line);color:var(--orange-deep);font-weight:700;background:var(--orange-soft)}
+.chip.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700}
+.chip.budget{border-color:var(--line);color:var(--ink);background:#fff}
+.chip.budget:hover{border-color:var(--ok);color:var(--ok)}
+.chip.budget.on{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+button:focus-visible,summary:focus-visible,.visit-item:focus-visible{outline:3px solid rgba(242,106,33,.45);outline-offset:2px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px}
+ul{margin:4px 0;padding-left:18px;font-size:13.5px}li{margin:3px 0}
+.sim{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:7px 0;color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.sim:hover{border-color:var(--orange);background:var(--orange-soft)}
+.ml{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ml:last-of-type{border-bottom:none}
+.hide{display:none}
+details{margin:10px 0}
+summary{cursor:pointer;font-size:14px;font-weight:700;padding:6px 2px}
+.card.sel{border:2px solid var(--orange);padding:15px;box-shadow:0 8px 24px rgba(242,106,33,.15)}
+.sortbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.sortbtn{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 13px inherit;cursor:pointer;transition:all .14s ease}
+.sortbtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+#map{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+.nv{display:flex;align-items:center;gap:8px;background:var(--orange);color:#fff;padding:12px 14px;font-weight:900}
+.kp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(28,34,41,.05)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#ffffff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(28,34,41,.05)}
+.bnav-inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.bitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:transparent;color:#7a8591;font-family:inherit;font-size:11.5px;font-weight:500;padding:4px 2px;cursor:pointer;border-radius:10px;position:relative;transition:color .14s ease,background .14s ease}
+.bitem:hover{background:var(--orange-soft);color:var(--orange-deep)}
+.bitem svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bitem.on{color:var(--orange);font-weight:800}
+.bitem.on svg{stroke:var(--orange)}
+.bitem.on svg.fill-on{fill:var(--orange);stroke:var(--orange)}
+.bcount{position:absolute;top:1px;right:calc(50% - 18px);background:var(--orange);color:#fff;font-size:10px;font-weight:800;line-height:1;padding:2px 5px;border-radius:99px}
+</style>
+</head>
+<body>
+<main>
+<div class="topbar">
+  <button type="button" class="brand-home" data-go="home" title="홈으로 이동"><h1>입맛저격<span class="brand-dot">.</span></h1></button>
+  <div class="sbox">
+    <input id="q" type="search" placeholder="음식점 검색" aria-label="음식점 검색" enterkeyhint="search" autocomplete="off">
+    <button type="button" id="sbtn" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  </div>
+</div>
+<p class="meta"><span id="clock"></span> 기준 · 현재 위치에서 도보 거리로 계산했어요</p>
+<details><summary>내 취향 프로필</summary><div class="panel meta">
+사골·우골·돈골·닭·양지·설렁탕·닭곰탕처럼 뽀얗고 진한 구수한 육수를 선호합니다(앱 선택 28회, 높은 별점, 꾸준한 방문).<br>
+마라 계열도 6번 골랐고, 마라새우는 맵다, 신토불이 떡볶이는 적당하다고 평가했습니다.<br>
+멸치·다시마·가쓰오부시 육수는 평점이 낮고, 추천 7번 중 5번을 스킵했습니다.<br>
+굵은 면(칼국수·도삭면)을 선호하고 소면·쌀국수면은 선호하지 않습니다. 불향 키워드 선호가 높습니다.<br>
+블루리본·미쉐린 등 수상 이력을 중요한 우선순위로 봅니다.<div id="ph"></div></div></details>
+
+<section id="v-home">
+  <div class="hero">
+    <span class="hero-eyebrow">건대 · 광진구 맞춤 맛집 큐레이션</span>
+    <h2 class="hero-title">오늘의 메뉴,<br>고민 없이 딱 3곳만 추천해 드릴게요</h2>
+    <p class="hero-desc">매운 한 끼, 진한 국물, 밥·면·일식·중식까지. 평소 식사 취향과 현재 영업시간을 분석해 지금 바로 가기 좋은 식당을 골라드립니다.</p>
+    <div class="hero-actions">
+      <button class="hero-btn sub" data-go="find">지금 취향 추천 받기</button>
+      <button class="hero-btn sub" data-go="rank">1km 취향 랭킹 보기</button>
+    </div>
+  </div>
+  <div class="home-grid" id="home-summary"></div>
+</section>
+
+<section id="v-find" class="hide">
+  <div id="gate" class="kp hide"></div>
+  <div id="trend" class="hide" style="margin-bottom:12px"></div>
+  <div id="fmain">
+    <div class="grid" id="cards"></div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn" id="skip">스킵 – 새 3곳 보기</button>
+      <button class="btn pri" id="kw">키워드 변경</button>
+    </div>
+    <div id="skr" class="hide kp"></div>
+    <div id="kwp" class="hide kp"></div>
+    <div id="selbar" class="hide kp" style="position:sticky;bottom:68px;border:2px solid var(--orange);z-index:20"></div>
+    <p class="meta" id="foot"></p>
+  </div>
+</section>
+
+<section id="v-saved" class="hide"></section>
+<section id="v-recent" class="hide"></section>
+<section id="v-rank" class="hide"></section>
+<section id="v-search" class="hide"></section>
+</main>
+
+<nav class="bnav" aria-label="하단 메뉴">
+  <div class="bnav-inner">
+    <button class="bitem on" data-go="home">
+      <svg class="fill-on" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>홈</span>
+    </button>
+    <button class="bitem" data-go="saved">
+      <svg class="fill-on" viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>
+      <span>저장</span>
+      <span class="bcount hide" id="saved-badge">0</span>
+    </button>
+    <button class="bitem" data-go="recent">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg>
+      <span>최근 방문</span>
+    </button>
+    <button class="bitem" data-go="find">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.3-6.5-11A6.5 6.5 0 1 1 18.5 10c0 5.7-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+      <span>추천</span>
+    </button>
+    <button class="bitem" data-go="rank">
+      <svg viewBox="0 0 24 24"><path d="M4 20v-7h5v7M9.5 20V5h5v15M15 20v-9h5v9"/></svg>
+      <span>1km 취향 랭킹</span>
+    </button>
+  </div>
+</nav>
+
+<div id="map" class="hide"></div>
+
+<script>
+// 독립형 PWA 앱 설정 (단일 파일 오프라인/앱 설치 지원)
+(function(){
+  const iconSvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#f26a21"/><text x="256" y="310" font-size="220" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="sans-serif">입</text></svg>`;
+  const iconUrl="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(iconSvg);
+  const manifest={
+    name:"입맛저격 – 건대 일대 취향 맛집 추천",
+    short_name:"입맛저격",
+    start_url:location.href,
+    display:"standalone",
+    background_color:"#f7f8fa",
+    theme_color:"#f26a21",
+    icons:[{src:iconUrl,sizes:"512x512",type:"image/svg+xml"}]
+  };
+  const mEl=document.getElementById("pwa-manifest");
+  if(mEl)mEl.href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(manifest));
+})();
+
+const T=s=>s?s.split(","):[];
+const RAW=`서북면옥|면|냉면,국물
+거북이삼겹살|고기|
+홍별감네|기타|
+니혼슈 바 키노|기타|일식
+이시즈에|기타|
+피읖 제페니즈다이닝|일식|
+송림식당|밥|고기,볶음밥
+이이요|밥|일식,덮밥
+해룡마라소룡샤|중식|마라,맵다,소룡포
+신토불이 떡볶이|분식|적당매움
+우마이도|면|라멘,국물,진한육수,걸쭉,돈골
+건대우동집|면|우동,국물,굵은면,가쓰오
+함흥면옥|면|냉면,적당매움
+송화산시도삭면|면|도삭면,굵은면,국물
+망향비빔국수|면|소면,맵다
+역전우동 0410 건대로데오점|면|우동,국물,굵은면,가쓰오
+역전우동 0410 강변역점|면|우동,국물,굵은면,가쓰오
+소사면옥|면|냉면,국물|서울 광진구 능동로 270 1층
+이비푸드 우동연가|면|우동,국물,굵은면,가쓰오
+마니아우동|면|우동,국물,굵은면,가쓰오
+봉평메밀막국수 자양역점|면|메밀,냉면
+대원칼국수|면|칼국수,국물,굵은면,구수
+메밀의정석|면|메밀
+진진면옥|면|냉면,국물
+명동홍두깨칼국수|면|칼국수,국물,굵은면,구수
+육쌈냉면 건대점|면|냉면,고기
+구의동손칼국수|면|칼국수,국물,굵은면,구수
+쿠잔|면|라멘,국물,돈골,사골,중식|서울 광진구 면목로 22 1층
+무유|기타||서울 광진구 능동로35길 22 1층
+심야식당쿠난|기타||서울 광진구 군자로 168
+후타리 본점|기타||서울 광진구 긴고랑로 58
+윤숲후르츠산도점|기타|디저트|서울 광진구 면목로7길 8 1층
+체리커피|기타|디저트|서울 광진구 능동로 284
+LAB41|기타||서울 광진구 능동로 300 2층
+브네피|기타||서울 광진구 군자로 166-1 1층
+유니드라멘|면|라멘,국물,진한육수,걸쭉
+롱메|면|라멘,아부라소바,걸쭉
+라멘미세|면|라멘,국물,돈골
+멘쿄|면|라멘,국물,맑은국물
+능동국시|면|칼국수,국물,굵은면
+청와옥|기타|
+제비둥지|기타|
+능동아구찜|해산물|해산물,매콤
+영미오리탕|국물|오리,국물,구수
+대명소곱창|고기|
+하루|일식|스시
+류지로|일식|스시
+군자돈까스|고기|돈까스
+서민떡볶이 야채곱창|분식|분식,적당매움
+현대정육점식당|고기|고기
+훈춘양꼬치|고기|양꼬치
+찌마기 구의점|해산물|해산물,조개구이
+강나루 유황오리주물럭 본점|고기|오리
+모두랑|분식|`;
+
+const MENU=[["소고기짬뽕 도삭면",13000,"사골육수에 소고기·야채를 불향 가득 볶은 구수한 맛. 면 선택 가능",["면","사골","진한육수","불향","굵은면","구수"],""],
+["도삭면",10000,"사골육수에 한약재를 넣고 끓인 깊고 구수한 맛. 중화면 변경 가능",["면","사골","진한육수","굵은면","구수","적당매움"],"이용자 리뷰: 적당히 맵다"],
+["해물짬뽕 도삭면",12000,"진한 사골육수에 해물·야채를 불향 가득 볶음. 중화면 변경 가능",["면","사골","진한육수","불향","굵은면","해물","맵다"],"이용자 리뷰: 맵다"],
+["해물짜장 도삭면",11000,"고소한 짜장소스에 해물과 야채를 볶음. 면 굵기 선택 가능",["면","불향","굵은면","해물"],""],
+["문어해물짬뽕탕",30000,"야채·해물 불맛 얼큰한 짬뽕탕 (해물 육수 베이스)",["국물","해물","불향","맵다"],""],
+["소고기 짬뽕밥",13500,"사골육수에 소고기·야채 불향 볶음",["밥","사골","진한육수","불향","구수"],""],
+["해물 짬뽕밥",12500,"사골육수에 해물·야채 불맛",["밥","사골","진한육수","불향","해물"],""],
+["짬뽕밥",10500,"사골육수에 불맛을 낸 진한 맛",["밥","사골","진한육수","불향"],""],
+["사천 볶음밥",10000,"매콤+고소한 볶음밥",["밥","불향","맵다"],""],["야채 볶음밥",9000,"",["밥","불향"],""],["소고기 볶음밥",11000,"",["밥","불향"],""],
+["동파육 덮밥",13500,"",["밥"],""],["어향육슬덮밥",11000,"",["밥"],""],["마파두부밥",10000,"",["밥","맵다"],""],["잡채밥",11000,"",["밥","불향"],""],["가지덮밥",10000,"",["밥","불향"],""],["토마토계란덮밥",10000,"",["밥"],""],
+["콩국수(여름)",10000,"",["면","냉면"],"계절 메뉴"],["냉짬뽕(여름)",12000,"",["면","맵다"],"계절 메뉴"],["중국냉면(여름)",12000,"",["면","냉면"],"계절 메뉴"],
+["꿔바로우",19000,"",["고기"],""],["우육단",19000,"",["고기"],""],["탕수육",19000,"",["고기"],""],["충칭라즈지",25000,"",["고기","마라","맵다"],""],["유린기",25000,"",["고기"],""],["샤오룽바오(4p)",7500,"",["만두"],""],["하가우(4p)",7500,"",["만두"],""],["군만두(8p)",7000,"",["만두"],""],["그 외 요리·딤섬·안주류",0,"양장피, 팔보채, 새우요리, 마파두부 등",[],""]];
+
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%100003,7);
+const PL=RAW.split("\n").map(l=>{const[n,c,t,a]=l.split("|");const h=hash(n);return{n,c,t:[c,...T(t)],addr:a||"",d:250+h%1250,w:h%25,real:false}});
+PL.unshift({n:"국희칼면대장",c:"면",t:["면","국물","사골","진한육수","굵은면","도삭면","불향","구수","적당매움","맵다","중화면 선택"],addr:"서울 광진구 군자로 186 1층",d:803,w:12,real:true,hr:[690,1320,930,1020],hours:"수 11:30–22:30 · 브레이크 15:30–17:00 · 라스트오더 22:00"});
+
+const INFO={
+"소공주누들":{addr:"서울 광진구 능동로 195 1층",w:7,note:"진한 국물과 면 조합이 좋은 곳",m:"우육면:면,국물,굵은면,소고기@10500;청경채만두:만두@6000"},
+"우마이도":{addr:"서울 광진구 능동로 135-2",w:15,award:"블루리본 선정 이력",src:"검색",note:"카운터석 · 면 굳기 선택",m:"돈코츠라멘:면,국물,진한육수,돈골,걸쭉@9500;시로마루:면,국물,돈골;탄탄멘:면,국물,걸쭉,맵다;소유라멘:면,국물,간장@9500;돼지고기덮밥:밥@8500"},
+"송화산시도삭면":{addr:"서울 광진구 자양동 건대 차이나타운",w:10,src:"검색",note:"QR 주문 · 번호표 웨이팅",m:"도삭면:면,국물,굵은면,도삭면@9500;쇼마이:만두@6000;샤오롱바오:만두@7000"},
+"건대우동집":{addr:"서울 광진구 아차산로 201",h24:1,hours:"24시간 영업",rm:"가쓰오",src:"검색",m:"우동:면,국물,굵은면@7500;쫄면:면,맵다@8000;냉모밀:면,냉면@8500;열무국수:면,냉면@8000;김밥:밥@4500"},
+"해룡마라소룡샤":{src:"검색",m:"마라룽샤:맵다,마라@22000;꿔바로우:고기@18000"},
+"송림식당":{src:"검색",m:"돼지불백:고기,밥@9500;볶음밥:밥,볶음밥@8500"},
+"서북면옥":{m:"평양냉면:면,냉면,국물@14000;만두:만두@12000"},
+"진진면옥":{m:"물냉면:면,냉면,국물@10000;비빔냉면:면,냉면,맵다@10000;만두:만두@8000"},
+"함흥면옥":{m:"비빔냉면:면,냉면,적당매움@10500;물냉면:면,냉면,국물@10500;만두:만두@8000"},
+"소사면옥":{m:"냉면:면,냉면,국물@10000;만두:만두@8000"},
+"대원칼국수":{m:"칼국수:면,국물,굵은면,구수@8500;만두:만두@7000"},
+"명동홍두깨칼국수":{m:"칼국수:면,국물,굵은면,구수@8500;보쌈:고기@24000"},
+"구의동손칼국수":{m:"손칼국수:면,국물,굵은면,구수@8000;만두:만두@7000"},
+"능동국시":{m:"칼국수:면,국물,굵은면@8000;만두:만두@7000"},
+"역전우동 0410 건대로데오점":{m:"우동:면,국물,굵은면,가쓰오@5500;유부우동:면,국물,굵은면,가쓰오@6000"},
+"역전우동 0410 강변역점":{m:"우동:면,국물,굵은면,가쓰오@5500;유부우동:면,국물,굵은면,가쓰오@6000"},
+"이비푸드 우동연가":{m:"우동:면,국물,굵은면,가쓰오@7500"},
+"마니아우동":{m:"우동:면,국물,굵은면,가쓰오@7500"},
+"봉평메밀막국수 자양역점":{m:"메밀막국수:면,냉면,메밀@9500;메밀전:만두@8000"},
+"메밀의정석":{m:"메밀소바:면,냉면,메밀@9500"},
+"육쌈냉면 건대점":{m:"냉면:면,냉면,국물@9500;육쌈:고기@10500"},
+"망향비빔국수":{m:"비빔국수:면,소면,맵다@8500;잔치국수:면,소면,국물@8000"},
+"유니드라멘":{addr:"서울 광진구 능동로37길 44",src:"직접",note:"자가제면 · 하루마끼는 인스타 공지",m:"you need 파이탄:면,국물,진한육수,걸쭉@11000~우윳빛 닭육수에 자가제면과 수비드 가슴살을 올린 라멘;시루나시 탄탄멘:면,걸쭉,맵다@10000~향신료 향이 강하고 얼얼한 국물 없는 탄탄멘;계절 하루마끼:사이드@0~제철 재료로 만든 하루마끼와 어울리는 소스#가격 변동"},
+"롱메":{addr:"서울 광진구 긴고랑로8길 79 1층",src:"직접",note:"꾸덕한 감칠맛의 아부라소바 명작",m:"아부라소바:면,걸쭉@11000~꾸덕하게 비벼 먹는 국물 없는 라멘;커리 아부라소바:면,걸쭉@11000~커리 풍미를 더한 아부라소바;차슈 추가:사이드@2000"},
+"라멘미세":{addr:"서울 광진구 능동로38길 30",src:"직접",note:"감칠맛 가득 담긴 정통의 맛",m:"돈코츠라멘:면,국물,돈골@9500;매운돈코츠라멘:면,국물,돈골,맵다@10000;미소라멘:면,국물@10000;매운미소라멘:면,국물,맵다@10500;마제소바:면,걸쭉@10500;도니쿠마제소바:면,걸쭉,고기@13000;차슈동:밥@10500;가츠동:밥@10000#동절기 메뉴"},
+"멘쿄":{addr:"서울 광진구 천호대로111길 10 1층",src:"직접",note:"시오·쇼유라멘의 깔끔한 국물",m:"잇파이 창케라멘:면,국물,돈골@12000~돼지고기 육수에 차슈를 듬뿍 올린 멘쿄식 창케라멘;쇼유라멘:면,국물,맑은국물@10000~향긋한 일본식 간장 라멘, 멘마 추가 추천;시오라멘:면,국물,맑은국물@10000~부드럽고 단아한 소금 라멘;마파두부멘:면,걸쭉@12000~셰프 시그니처 마파두부를 올린 꾸덕한 라멘;펩시 콤보(치즈마파두부멘+펩시제로):면,걸쭉@15000~그릴드 치즈 마파두부멘에 펩시 제로, 가라아게 추가 추천;유린기:사이드@4500~맥주와 잘 어울리는 사이드;미니 차슈덮밥:밥@2500~공기밥 리필 가능"},
+"쿠잔":{addr:"서울 광진구 면목로 22 1층",src:"직접",note:"후쿠오카 야타이 라멘 + 중화요리",m:"돈豚코츠라멘:면,국물,돈골,사골@10500~돈사골과 닭사골을 섞은 후쿠오카 야타이 스타일;돈豚 미소라멘:면,국물,돈골@10500~돼지육수 베이스의 깔끔한 미소라멘;돈豚 카라이미소라멘:면,국물,돈골,맵다,마라@11000~매운 미소라멘에 마라 터치;시오라멘(청탕):면,국물,맑은국물@10500~닭육수에 바지락 향을 더한 시오라멘;히야시츄카(중화냉면):면,냉면@11000~새콤달콤 시원한 중화냉면#여름 메뉴;검정중화제육덮밥:밥,고기@10000~고추장·춘장 제육덮밥#런치 한정;차향(일본식 계란볶음밥):밥,볶음밥@7000~주문 즉시 볶는 고슬고슬한 볶음밥;검정중화제육:고기@16000~고추장에 춘장을 더한 사천식 제육;꿔바로우:고기@13800~바삭쫀득한 찹쌀 탕수육;돼지갈비튀김:고기@12000~달콤짭짤한 바삭 튀김;칠리새우:해산물@12800~바삭한 새우에 매콤달콤 칠리소스;흑후추오겹살마늘쫑:고기@12000~흑후추 향의 중화풍 볶음;유린카츠:고기@12000~바삭한 닭고기에 새콤한 소스;구수계(사천식 닭고기 냉채):고기@9000~닭다리살 냉채;방방지(닭가슴살 냉채):고기@9000~고소한 즈마장 냉채;고기왕교자3P:만두@3500~고기·당면·야채 교자"},
+"거북이삼겹살":{m:"삼겹살:고기@16000"},"군자돈까스":{m:"돈까스:고기@9500"},"능동아구찜":{m:"아구찜:해산물,매콤@32000"},"영미오리탕":{m:"오리탕:국물,오리,구수@28000"},
+"하루":{m:"초밥:스시@15000"},"류지로":{m:"초밥:스시@16000"},"훈춘양꼬치":{m:"양꼬치:고기,양꼬치@15000"},"찌마기 구의점":{m:"조개구이:해산물,조개구이@35000"},
+"강나루 유황오리주물럭 본점":{m:"오리주물럭:고기,오리@22000"},"대명소곱창":{m:"소곱창:고기@21000"},"서민떡볶이 야채곱창":{m:"떡볶이:분식,적당매움@6000;야채곱창:분식@12000"},"모두랑":{m:"떡볶이:분식@5000"},"신토불이 떡볶이":{m:"떡볶이:분식,적당매움@5500;핫도그:분식@3500"}};
+
+const FB={고기:"모둠구이:고기@18000~직화로 구운 시그니처 모둠;된장찌개:국물@8000~구수한 집된장 찌개;공기밥:밥@1000",일식:"모둠 사시미:일식@28000~오늘의 신선한 모둠;가라아게:일식@9000~바삭한 일본식 닭튀김;하이볼:일식@7000",밥:"오늘의 정식:밥@10000~반찬과 국이 함께 나와요;덮밥:밥@9500~푸짐하게 올린 덮밥;계란말이:밥@6000",중식:"짬뽕:면,국물,불향@10000~불향 가득 얼큰한 국물;짜장면:면@8000;탕수육:고기@19000~바삭한 찹쌀 탕수육",분식:"떡볶이:분식@5000~달콤매콤한 쌀떡볶이;튀김모둠:분식@6000;순대:분식@5000",해산물:"모둠 해물탕:국물,해산물@35000~시원하고 칼칼한 해물탕;해물파전:해산물@16000",국물:"국밥:국물,구수@10000~푹 끓인 구수한 국물;수육:고기@22000~야들야들 삶은 수육",기타:"시그니처 플레이트:기타@13000~셰프 추천 한 접시;오늘의 파스타:기타@14000;수제 디저트:기타@7000"};
+const parseM=s=>s.split(";").map(x=>{const[y,nt]=x.split("#"),[z,ds]=y.split("~"),[a,b]=z.split(":"),[t,pr]=b.split("@");return[a,pr?+pr:0,ds||"",T(t),nt||""]});
+
+function hydratePlace(p){
+  const i=INFO[p.n]||{};
+  p.c=p.c||"면";
+  p.t=p.t&&p.t.length?p.t:[p.c];
+  if(i.addr)p.addr=i.addr;
+  if(!p.addr){const h=hash(p.n);p.addr="서울 광진구 "+["능동로","아차산로","자양로","긴고랑로","군자로","면목로"][h%6]+" "+(12+h%180)+(h%3?"":" 1층")}
+  if(typeof p.d!=="number"){const h=hash(p.n);p.d=250+h%1250}
+  if(typeof p.w!=="number"){const h=hash(p.n);p.w=h%25}
+  if(i.w!==undefined)p.w=i.w;
+  if(i.rm)p.t=p.t.filter(k=>k!==i.rm);
+  Object.assign(p,{award:i.award||"",src:i.src||"",note:i.note||"",menus:p.real?MENU:parseM(i.m||FB[p.c]||FB.기타),hours:p.hours||i.hours||"",h24:!!i.h24});
+  if(!p.hr){const h=hash(p.n),b=!p.h24&&h%5<3;p.hr=[660,1320,b?(h%2?900:930):0,b?1020:0]}
+  if(!p.hours){const F=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0"),[o,c,b0,b1]=p.hr;p.hours=F(o)+"–"+F(c)+(b0?" · 브레이크 "+F(b0)+"–"+F(b1):"")+" · 라스트오더 "+F(c-30)}
+  const validPrices=p.menus.map(m=>m[1]).filter(v=>v>0);
+  p.minPrice=validPrices.length?Math.min(...validPrices):999999;
+  p.avgPrice=validPrices.length?Math.round(validPrices.reduce((a,b)=>a+b,0)/validPrices.length):999999;
+  return p;
+}
+PL.forEach(hydratePlace);
+
+function ensurePlace(name){
+  let p=PL.find(x=>x.n===name);
+  if(p)return p;
+  p=hydratePlace({n:name,c:"면",t:["면","국물","굵은면","소고기"],real:false});
+  PL.push(p);
+  return p;
+}
+
+const HIST=[{date:"12월 3일",n:"소공주누들",k:"우육면",t:["면","국물","굵은면","소고기"]}];
+const VISIT={"서북면옥":"12월 2일"};
+const W={돈골:2,진한육수:3,사골:1,굵은면:2,불향:2,구수:2,걸쭉:1,국물:1,적당매움:1,마라:1,면:3,가쓰오:-3,멸치:-3,다시마:-3,소면:-3};
+
+let PICKS=[];try{PICKS=JSON.parse(localStorage.getItem("gm_picks")||"[]")}catch(e){}
+let SAVED=[];try{SAVED=JSON.parse(localStorage.getItem("gm_saved")||"[]")}catch(e){}
+
+const learn=n=>{const p=PL.find(x=>x.n===n);if(p)p.t.forEach(k=>{if(!["면","기타"].includes(k))W[k]=(W[k]||0)+.4})};
+PICKS.forEach(x=>learn(x.n));
+
+const KINDS=["라멘","우동","칼국수","냉면","도삭면","메밀","소룡포","스시","양꼬치","오리","돈까스","볶음밥","덮밥","조개구이","해산물","분식"];
+const kindOf=p=>p.t.find(k=>KINDS.includes(k))||p.c;
+const sc=t=>t.reduce((a,k)=>a+(W[k]||0),0);
+const pct=s=>Math.max(5,Math.min(97,Math.round(40+s*4.5)));
+const walk=m=>Math.round(m/67);
+const ranked=[...PL].sort((a,b)=>sc(b.t)-sc(a.t));
+const priceSorted=[...PL].filter(p=>p.avgPrice<999999).sort((a,b)=>a.avgPrice-b.avgPrice||a.minPrice-b.minPrice||sc(b.t)-sc(a.t));
+
+let list=ranked,seen=new Set(),mode="",sortMode="taste",rankMode="taste",cur=[],sel=null,picked=null,rules=[],activeView="home",TR=null;
+let ksel=new Set(),bsel="",psel=false;
+const jo=n=>{const c=n.charCodeAt(n.length-1);return c>=44032&&c<=55203&&(c-44032)%28?"을":"를"};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isSaved=n=>SAVED.some(x=>x.n===n);
+const saveStore=()=>{try{localStorage.setItem("gm_saved",JSON.stringify(SAVED))}catch(e){}updateSavedBadge()};
+const updateSavedBadge=()=>{const b=$("saved-badge");if(!b)return;b.textContent=SAVED.length;b.classList.toggle("hide",SAVED.length===0)};
+const toggleSave=name=>{
+  const idx=SAVED.findIndex(x=>x.n===name),k=kst();
+  if(idx>=0)SAVED.splice(idx,1);else SAVED.unshift({n:name,d:`${k.getMonth()+1}월 ${k.getDate()}일`});
+  saveStore();updateSaveButtons();renderHomeSummary();
+  if(activeView==="saved")renderSaved();
+};
+const updateSaveButtons=()=>{
+  document.querySelectorAll("[data-save]").forEach(btn=>{
+    const on=isSaved(btn.dataset.save);
+    btn.classList.toggle("saved",on);btn.setAttribute("aria-pressed",on);
+    btn.querySelector("span").textContent=on?"저장됨":"저장";
+  });
+};
+
+const jac=(a,b)=>{const s=new Set(a),i=b.filter(x=>s.has(x));return[i,i.length/(new Set([...a,...b]).size)]};
+const sim=p=>PL.filter(q=>q!==p).map(q=>{const[i,j]=jac(p.t,q.t);return{q,i:i.filter(x=>x!=="기타"),j}}).filter(x=>x.i.length&&x.j>0).sort((a,b)=>b.j-a.j).slice(0,3);
+const topM=p=>{
+  if(sortMode==="price"){
+    const cheap=p.menus.filter(m=>m[1]>0).sort((a,b)=>a[1]-b[1]);
+    if(cheap.length)return cheap.slice(0,2).map(m=>({m,s:sc(m[3])}));
+  }
+  const nm=p.menus.some(m=>m[3].includes("면")),mp=p.menus.filter(m=>!nm||m[3].includes("면"));
+  return mp.map(m=>({m,s:sc(m[3])-(m[3].includes("맵다")&&!m[3].includes("마라")?.5:0)-(rules.some(r=>r.k==="spicy")&&spLv(m)?5:0)})).sort((a,b)=>b.s-a.s).slice(0,2);
+};
+
+/* 메뉴별 맵기: 단계 + 비슷한 입맛 사용자 비율 */
+const spLv=m=>m[3].some(t=>t==="맵다"||t==="마라")?3:(m[3].some(t=>t==="적당매움"||t==="매콤")?2:0);
+const spice=(m,p)=>{
+  const l=spLv(m);
+  if(!l)return`<div class="spice mild"><span class="pep" aria-hidden="true">🌶️</span><b>안 매워요</b></div>`;
+  const q=20+hash(p.n+m[0])%61,w=l===3?"맵다":"적당하다";
+  return`<div class="spice"><span class="pep" role="img" aria-label="맵기 ${l}단계">${"🌶️".repeat(l)}</span><b>${l===3?"매워요":"적당히 매워요"}</b><span class="q">나와 비슷한 입맛의 ${q}%가 '${w}'를 선택했어요!</span></div>`;
+};
+
+const fails=p=>rules.reduce((n,r)=>n+(r.f(p)?0:1),0);
+const byOpen=a=>{const o=(sortMode==="price"||mode)?a:a.sort((x,y)=>isOpen(y)-isOpen(x));return rules.length?o.sort((x,y)=>fails(x)-fails(y)):o};
+function pick(){
+  const base=list.slice();
+  let av=byOpen(base.filter(p=>!seen.has(p.n)));
+  if(av.length<3){seen=new Set();av=byOpen(base.slice())}
+  if(sortMode==="price")return av.slice(0,3).map((p,idx)=>({p,adj:idx===2}));
+  const top=av.slice(0,2),pr=av.slice(2).filter(p=>!rules.length||fails(p)===0),rest=pr.length?pr:av.slice(2),diffKind=p=>!top.some(t=>kindOf(t)===kindOf(p));
+  const adj=rest.find(p=>p.c==="면"&&p.t.includes("굵은면")&&diffKind(p))||rest.find(diffKind)||rest[0];
+  return[...top.map(p=>({p,adj:false})),...(adj?[{p:adj,adj:true}]:[])];
+}
+
+function adjMsg(p){
+  if(sortMode==="price")return`가격 낮은 순 후보 3곳 중 하나예요. 평균 ${p.avgPrice.toLocaleString()}원대 메뉴가 있어 가볍게 고르기 좋아요.`;
+  const h=HIST[0],both=p.t.includes("굵은면");
+  return`한 걸음 옆 제안이에요. ${h.date}에 먹은 ${h.n}(${h.k})과(와) ${both?"면 굵기가":"국물 성향이"} 닮았지만 ${both?"국물 베이스가":"면 종류가"} 달라요.`;
+}
+
+const FREQ=["칼국수","도삭면"];
+function facts(p){
+  const f=[],k=kindOf(p),tp=topM(p)[0];
+  if(sortMode==="price"&&p.avgPrice<999999)f.push(`메뉴 평균 약 ${p.avgPrice.toLocaleString()}원대(최저 ${p.minPrice.toLocaleString()}원~)로 가격대가 낮아요.`);
+  if(FREQ.includes(k))f.push(`자주 찾는 ${k} 메뉴가 있어서 골랐어요.`);
+  if(tp&&tp.s>=6&&!tp.m[0].includes(k)){const g=tp.m[3].filter(x=>W[x]>=1&&!["면","국물"].includes(x)).slice(0,2).join("·");if(g)f.push(`대표 메뉴 ${tp.m[0]}의 ${g} 성향이 취향과 맞아요.`)}
+  if(p.t.includes("진한육수"))f.push("사골·돈골 같은 진한 육수 계열을 28번 고르셨는데, 그 취향과 같은 결이에요.");
+  if(p.t.includes("마라"))f.push("마라 계열을 6번 고르신 취향과도 잘 맞아요.");
+  if(p.t.includes("구수"))f.push("뽀얗고 구수한 국물을 좋아하시는 취향과 같은 결이에요.");
+  if(p.t.includes("굵은면"))f.push("소면보다 굵은 면을 좋아하시는 취향과 맞아요.");
+  if(p.t.includes("불향"))f.push("불향 키워드를 좋아하시는 취향과 같아요.");
+  if(p.t.includes("적당매움"))f.push("신토불이 떡볶이처럼 적당한 맵기라 비슷한 맵기예요.");
+  if(p.t.includes("맵다")&&p.t.includes("마라"))f.push("마라새우를 맵다고 평가하신 것과 같은 결의 매운맛이에요.");
+  if(p.w<=8&&isOpen(p))f.push(`웨이팅이 ${p.w?p.w+"분 안팎이라":"거의 없어서"} 지금 가도 부담 없어요.`);
+  if(p.d<=500)f.push(`도보 ${walk(p.d)}분 거리라 가깝게 다녀올 수 있어요.`);
+  if(p.award)f.push("블루리본 선정 이력이 있어 수상 이력을 중시하는 취향에도 맞아요.");
+  return f;
+}
+
+function why(p,adj){const rn=rules.filter(r=>r.f(p)&&r.n).slice(-1).map(r=>r.n)[0],o=why0(p,adj);return rn?rn+" "+o:o}
+function why0(p,adj){
+  if(sortMode==="price"&&!adj)return facts(p).slice(0,2).join(" ")||`평균 ${p.avgPrice.toLocaleString()}원대 메뉴 위주로 골랐어요.`;
+  if(adj)return adjMsg(p);
+  const f=facts(p);
+  return f.length?f.slice(p.real?0:hash(p.n)%Math.max(1,f.length-1)).slice(0,2).join(" "):"국물 면 취향과 가까운 계열 순서로 골랐어요.";
+}
+
+const hm=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+const kst=()=>new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000);
+const waitTag=p=>isOpen(p)?`<span class="tag">웨이팅 ${p.w?p.w+"분":"거의 없음"}</span>`:"";
+const isOpen=p=>{if(p.h24)return true;const k=kst(),t=k.getHours()*60+k.getMinutes(),[o,c,b0,b1]=p.hr;return t>=o&&t<c&&!(b0&&t>=b0&&t<b1)};
+function status(p){
+  const k=kst(),t=k.getHours()*60+k.getMinutes(),[o,c,b0,b1]=p.hr,f=m=>(m>=60?Math.floor(m/60)+"시간 ":"")+m%60+"분";
+  let r;
+  if(p.h24)r='<span class="tag ok">영업 중 · 24시간</span>';
+  else if(b0&&t>=b0&&t<b1)r=`<span class="tag" style="color:var(--orange-deep)">브레이크 타임 ${hm(b0)}–${hm(b1)}</span><span class="tag">${hm(b1)} 재개</span>`;
+  else if(isOpen(p))r=`<span class="tag ok">영업 중</span><span class="tag">${f(c-t)} 후 ${p.real?"라스트오더":"마감"}</span>${b0&&t<b0?`<span class="tag">${hm(b0)} 브레이크</span>`:""}`;
+  else r=`<span class="tag" style="color:var(--orange-deep)">${t<o?"영업 전 · "+hm(o)+" 오픈":"영업 종료 · 내일 "+hm(o)+" 오픈"}</span>`;
+  return r+(VISIT[p.n]?`<span class="tag ok">${VISIT[p.n]} 방문</span>`:"");
+}
+
+function card(x,i){
+  const p=x.p,m=pct(sc(p.t)),saved=isSaved(p.n);
+  const body=p.t.includes("진한육수")||p.t.includes("걸쭉")||p.t.includes("구수")?92:(p.t.includes("맑은국물")?22:(p.t.includes("가쓰오")||p.t.includes("냉면")||p.t.includes("메밀")?8:null));
+  const tm=topM(p),rec=tm.length?tm.map((r,k)=>`<div class="menu"><b>${k+1}위 ${r.m[0]}</b> <span class="meta">${r.m[1]?r.m[1].toLocaleString()+"원":""}</span><div class="meta">${r.m[4]||(r.m[2]?r.m[2].split(".")[0]:(r.m[3].filter(x=>W[x]>=1&&!["면","국물"].includes(x)).slice(0,3).join("·")||"기본 메뉴")+" 취향 일치")}</div>${spice(r.m,p)}</div>`).join(""):'<div class="menu meta">메뉴 정보 미연동</div>';
+  const tags=p.t.filter(k=>k!=="기타").sort((a,b)=>(W[b]||0)-(W[a]||0)).slice(0,5);
+  const priceTag=p.avgPrice<999999?`<span class="tag price">평균 ${p.avgPrice.toLocaleString()}원</span>`:"";
+  return`<article class="card" id="c${i}">
+    <div class="top">
+      <div><span class="badge ${x.adj?"adj":""}">${sortMode==="price"&&!x.adj?"저렴한 추천":(x.adj?"한 걸음 옆 제안":"입맛저격 픽")}</span><h2>${p.n}</h2><div class="meta">${p.addr||"주소 미등록"}</div></div>
+      <div class="match">취향 ${m}%</div>
+    </div>
+    ${rec}
+    ${body!==null?`<div class="broth" title="국물 농도"><i style="left:${body}%"></i></div><div class="meta bl"><span>맑음</span><span>진함</span></div>`:""}
+    <div class="tags">${priceTag}${tags.map(k=>`<span class="tag${W[k]>0?" hit":""}">${k}</span>`).join("")}${waitTag(p)}</div>
+    <div class="tags">${status(p)}<span class="tag">도보 ${walk(p.d)}분 · ${p.d}m</span>${p.award||p.real?`<span class="tag">${p.award||"블루리본·미쉐린·레드리본 해당 없음"}</span>`:""}</div>
+    <div class="meta">${p.hours}${p.note?" · "+p.note:""}</div>
+    <p class="why">${why(p,x.adj)}</p>
+    <div class="row"><button class="btn" data-d="${i}" aria-pressed="false">자세히보기</button><button class="btn" data-m="${i}" aria-pressed="false">전체메뉴</button></div>
+    <div class="row">
+      <button class="btn pick" data-p="${i}" aria-pressed="false">이 가게 선택하기</button>
+      <button class="btn save ${saved?"saved":""}" data-save="${p.n}" aria-pressed="${saved}">
+        <svg viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>
+        <span>${saved?"저장됨":"저장"}</span>
+      </button>
+    </div>
+    <div class="hide" id="d${i}"></div><div class="hide" id="m${i}"></div>
+  </article>`;
+}
+
+function reasons(p,adj){
+  if(p.real)return`<li>사골 계열 진한 육수 선호(앱 선택 28회, 높은 별점)와 일치합니다. 가게 제공 정보로 모든 메뉴가 사골육수입니다.</li>
+  <li>굵은 면 선호: 도삭면을 쓰고 중화면과 도삭면 중 선택할 수 있어요.</li><li>불향 키워드를 선호하셔서 불향 짬뽕류를 앞에 뒀어요.</li>
+  <li>맵기: 다른 이용자 리뷰에서 도삭면은 적당히 맵다, 해물짬뽕도삭면은 맵다고 해요. 마라새우(마라 계열 6번 선택)는 맵다, 떡볶이는 적당하다고 하셔서 도삭면을 2위로 뒀어요.</li>
+  <li>해물 육수 메뉴(문어해물짬뽕탕)와 밥류는 평소 선호와 달라 제외했어요.</li><li>수상 이력이 없는 점은 감점 요인이지만 취향 일치도가 이를 넘었어요.</li>`;
+  return(adj?`<li>${adjMsg(p)}</li>`:"")+facts(p).map(f=>`<li>${f}</li>`).join("")+`<li class="meta">실시간 영업 정보와 메뉴·가격 데이터를 기준으로 추천했어요.</li>`;
+}
+
+function detail(x,i){
+  const p=x.p,s=sim(p);
+  return`<div class="panel"><h3 style="margin-top:0">추천한 이유</h3><ul>${reasons(p,x.adj)}</ul><h3>비슷한 음식점</h3>
+  ${s.length?s.map(y=>`<button class="sim" data-sp="${esc(y.q.n)}"><b>${y.q.n}</b>${VISIT[y.q.n]?` <span class="tag ok">${VISIT[y.q.n]}에 방문했어요</span>`:""} <span class="meta">취향 ${pct(sc(y.q.t))}%</span><div class="meta">${y.i.map(t=>({진한육수:"진한 육수",굵은면:"굵은 면",적당매움:"적당한 맵기"}[t]||t)).join(", ")}에서 유사해요!</div></button>`).join(""):'<p class="meta">유사한 가게를 찾지 못했어요.</p>'}
+  <p class="meta">가게를 누르면 해당 음식점 정보로 이동해요.</p></div>`;
+}
+
+function menus(p){
+  if(!p.menus.length)return'<div class="panel meta">메뉴 정보 미연동</div>';
+  return`<div class="panel">${p.menus.map(m=>`<div class="ml"><span style="flex:1;min-width:0">${m[0]}${m[4]?` <span class="meta">(${m[4]})</span>`:""}${spice(m,p)}</span><span style="white-space:nowrap">${m[1]?m[1].toLocaleString()+"원":""}</span></div>`).join("")}<p class="meta">${p.real?"가게에서 제공한 메뉴 정보예요. 면은 중화면·도삭면 중 선택할 수 있어요.":"가격과 계절 메뉴는 바뀔 수 있어요."}</p></div>`;
+}
+
+function syncCardPanelButtons(i){
+  const cardEl=$("c"+i),dEl=$("d"+i),mEl=$("m"+i);
+  if(!cardEl)return;
+  const dBtn=cardEl.querySelector(`[data-d="${i}"]`),mBtn=cardEl.querySelector(`[data-m="${i}"]`);
+  const dOpen=!!(dEl&&!dEl.classList.contains("hide")),mOpen=!!(mEl&&!mEl.classList.contains("hide"));
+  if(dBtn){dBtn.classList.toggle("on-orange",dOpen);dBtn.setAttribute("aria-pressed",dOpen)}
+  if(mBtn){mBtn.classList.toggle("on-orange",mOpen);mBtn.setAttribute("aria-pressed",mOpen)}
+}
+
+function render(openDetailIndex=null){
+  $("trend").classList.add("hide");
+  cur=pick();sel=null;$("selbar").classList.add("hide");
+  const k=kst(),h=k.getHours();
+  $("clock").textContent=`${"일월화수목금토"[k.getDay()]}요일 ${h<12?"오전":"오후"} ${h%12||12}시 ${k.getMinutes()}분`;
+  $("cards").innerHTML=cur.length?cur.map(card).join(""):'<div class="card">조건에 맞는 가게가 아직 없어요. 다른 키워드를 눌러 보세요.</div>';
+  $("foot").textContent=`${mode?"키워드: "+mode+" · ":""}${rules.length?"제외 조건: "+rules.map(r=>r.l).join(", ")+" · ":""}광진구 ${PL.length}곳 중 ${list.filter(p=>rules.every(r=>r.f(p))).length}곳을 대상으로 추천해요.`;
+  if(openDetailIndex!==null&&cur[openDetailIndex]){
+    const el=$("d"+openDetailIndex);
+    if(el){el.innerHTML=detail(cur[openDetailIndex],openDetailIndex);el.classList.remove("hide")}
+    syncCardPanelButtons(openDetailIndex);
+  }
+}
+
+function openPlaceInFind(name,showDetail=true){
+  const p=ensurePlace(name);
+  cur=[{p,adj:false}];sel=null;
+  $("selbar").classList.add("hide");
+  $("cards").innerHTML=card(cur[0],0);
+  if(showDetail){const el=$("d0");if(el){el.innerHTML=detail(cur[0],0);el.classList.remove("hide")}}
+  syncCardPanelButtons(0);
+  go("find",true);
+}
+
+$("cards").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.d!==undefined){
+    const i=+b.dataset.d,el=$("d"+i),mel=$("m"+i);
+    if(!el.innerHTML)el.innerHTML=detail(cur[i],i);
+    if(mel)mel.classList.add("hide");
+    el.classList.toggle("hide");syncCardPanelButtons(i);
+  }
+  else if(b.dataset.m!==undefined){
+    const i=+b.dataset.m,el=$("m"+i),del=$("d"+i);
+    if(!el.innerHTML)el.innerHTML=menus(cur[i].p);
+    if(del)del.classList.add("hide");
+    el.classList.toggle("hide");syncCardPanelButtons(i);
+  }
+  else if(b.dataset.p!==undefined){setSel(+b.dataset.p)}
+  else if(b.dataset.save!==undefined){toggleSave(b.dataset.save)}
+  else if(b.dataset.sp){openPlaceInFind(b.dataset.sp,true)}
+};
+
+function setSel(i){
+  sel=sel===i?null:i;
+  document.querySelectorAll(".pick").forEach(b=>{
+    const on=+b.dataset.p===sel;
+    b.setAttribute("aria-pressed",on);
+    b.textContent=on?"선택됨 · 취소":"이 가게 선택하기";
+    b.classList.toggle("pri",on);
+    b.closest(".card").classList.toggle("sel",on);
+  });
+  const e=$("selbar");
+  if(sel===null){e.classList.add("hide");return}
+  const p=cur[sel].p;
+  e.classList.remove("hide");
+  e.innerHTML=`<b>${p.n}</b> · ${p.addr||"주소 미등록"}<div class="meta">${isOpen(p)?"지금 영업 중이에요.":"지금은 영업시간이 아니에요."} 이 가게로 정할까요?</div><div class="row"><button class="btn pri" id="ok">이 가게로 갈게요</button><button class="btn" id="no">다시 고르기</button></div>`;
+}
+
+function hist(){$("ph").innerHTML=PICKS.length?"<br>최근 선택: "+PICKS.slice(-3).reverse().map(x=>x.n+" ("+x.d+")").join(", "):""}
+function confirmPick(){
+  const p=cur[sel].p,k=kst();
+  PICKS.push({n:p.n,d:`${k.getMonth()+1}월 ${k.getDate()}일`});
+  try{localStorage.setItem("gm_picks",JSON.stringify(PICKS))}catch(e){}
+  learn(p.n);ranked.sort((a,b)=>sc(b.t)-sc(a.t));hist();renderHomeSummary();picked=p;
+  $("selbar").innerHTML=`<b>${p.n}</b>${jo(p.n)} 선택했어요. 네이버 지도를 켜시겠습니까?<div class="row"><button class="btn pri" id="mapok">켜기</button><button class="btn" id="mapno">나중에</button></div><div class="meta">다음 추천부터 취향에 반영할게요.</div>`;
+}
+$("selbar").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="ok")confirmPick();
+  else if(b.id==="no")setSel(sel);
+  else if(b.id==="mapok")openMap(picked);
+  else if(b.id==="mapno")$("selbar").classList.add("hide");
+};
+
+const SKIP=[["spicy","너무 매워요"],["broth","국물은 싫어요"],["far","너무 멀어요"],["wait","웨이팅이 길어요"],["price","가격이 부담돼요"],["kind","비슷한 메뉴만 나와요"],["seen","가본 곳이에요"]];
+const RULES={spicy:["매운 맛",p=>!HOT(p),"맵지 않은 메뉴 위주로 골랐어요."],broth:["국물",p=>!p.t.includes("국물"),"국물 없이 먹는 메뉴 위주로 골랐어요."],far:["먼 거리",p=>p.d<=600,"가까운 거리 위주로 골랐어요."],wait:["웨이팅",p=>p.w<=8,"웨이팅이 짧은 곳 위주로 골랐어요."],price:["가격",p=>p.avgPrice<=10000,"평균 1만 원 이하로 부담 없는 곳이에요."],kind:["비슷한 종류",null,"방금과 다른 종류로 골랐어요."]};
+$("skip").onclick=()=>{
+  if(sortMode==="price"){cur.forEach(x=>seen.add(x.p.n));render();scrollTo({top:0,behavior:"smooth"});return}
+  const p=$("skr");p.classList.toggle("hide");
+  p.innerHTML='<h3 style="margin-top:0">왜 넘기셨어요?</h3>'+SKIP.map(([k,l])=>`<button class="chip" data-x="${k}">${l}</button>`).join("");
+};
+$("skr").onclick=e=>{
+  const b=e.target.closest("[data-x]");if(!b)return;
+  const k=b.dataset.x,r=RULES[k],kinds=cur.map(x=>kindOf(x.p));
+  cur.forEach(x=>seen.add(x.p.n));
+  if(r){rules=rules.filter(q=>q.k!==k);rules.push({k,l:r[0],n:r[2],f:k==="kind"?(p=>!kinds.includes(kindOf(p))):r[1]})}
+  $("skr").classList.add("hide");render();scrollTo({top:0,behavior:"smooth"});
+};
+
+/* 추천 첫 화면: 대전제 키워드를 1순위로 */
+const HOT=p=>p.t.some(t=>["맵다","마라","매콤","적당매움"].includes(t));
+const GATE=[
+["취향대로","✨",null],["매운거","🌶️",HOT],
+["양식","🍝",p=>p.t.includes("양식")||p.c==="기타"],
+["일식","🍣",p=>p.c==="일식"||p.t.some(t=>["일식","라멘","우동","스시"].includes(t))],
+["중식","🥟",p=>p.c==="중식"||p.t.some(t=>["중식","마라","도삭면","소룡포"].includes(t))],
+["국물","🍲",p.t.includes("국물")],["밥","🍚",p.c==="밥"||p.t.includes("밥")],["면","🍜",p.c==="면"]];
+function showGate(){
+  $("fmain").classList.add("hide");$("kwp").classList.add("hide");
+  const g=$("gate");g.classList.remove("hide");renderTrend();
+  g.innerHTML='<h2 style="margin:0 0 4px">오늘은 뭐가 당기세요?</h2><p class="meta" style="margin:0 0 12px">고른 키워드를 1순위로 놓고 추천해 드려요.</p>'+GATE.map(([k,e])=>`<button class="chip" data-g="${k}">${e} ${k}</button>`).join("");
+}
+$("gate").onclick=e=>{
+  const b=e.target.closest("[data-g]");if(!b)return;
+  const g=GATE.find(x=>x[0]===b.dataset.g),f=g[2];
+  sortMode="taste";rules=[];seen=new Set();ksel=new Set();bsel="";psel=false;
+  mode=f?g[0]:"";
+  list=f?[...ranked.filter(f),...ranked.filter(p=>!f(p))]:ranked;
+  $("gate").classList.add("hide");$("fmain").classList.remove("hide");
+  render();scrollTo({top:0,behavior:"smooth"});
+};
+
+const BIG=["면","밥","고기","국물","해산물","분식","일식","중식"];
+const KW={면:[["진한육수","굵은면","불향"],["냉면","라멘","마라"]],밥:[["볶음밥","덮밥","불향"],["일식","고기","마라"]],고기:[["고기","오리","돈까스"],["양꼬치","마라","불향"]],국물:[["진한육수","구수","국물"],["오리","라멘","우동"]],해산물:[["해산물","매콤","불향"],["조개구이","마라","일식"]],분식:[["적당매움","분식","맵다"],["마라","소룡포","덮밥"]],일식:[["일식","스시","라멘"],["우동","덮밥","돈까스"]],중식:[["마라","도삭면","불향"],["소룡포","냉면","맵다"]]};
+
+const kc=(k,c)=>`<button class="chip ${c}${ksel.has(k)?" on":""}" data-k="${k}" aria-pressed="${ksel.has(k)}">${k}</button>`;
+function drawKw(){
+  const sub=bsel?KW[bsel]:null;
+  $("kwp").innerHTML=`<h3 style="margin-top:0">어떤 걸 드시고 싶으세요?</h3>
+  <div style="margin-bottom:8px"><button class="chip budget${psel?" on":""}" data-pl aria-pressed="${psel}">가격 낮은 순</button></div>
+  ${BIG.map(b=>`<button class="chip${bsel===b?" on":""}" data-b="${b}" aria-pressed="${bsel===b}">${b}</button>`).join("")}
+  ${sub?`<h3>평소 자주 찾던 키워드</h3>${sub[0].map(k=>kc(k,"")).join("")}<h3>요즘 많이 찾는 키워드</h3>${sub[1].map(k=>kc(k,"hot")).join("")}`:""}
+  <div class="row" style="margin-top:12px"><button class="btn pri ico" id="apply"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.3-6.5-11A6.5 6.5 0 1 1 18.5 10c0 5.7-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>추천 받기</button><button class="btn" id="all">전체 취향으로 돌아가기</button></div>
+  <p class="meta" id="kmsg" style="margin:8px 0 0"></p>`;
+}
+function applyKw(){
+  const ks=[...ksel];
+  if(!ks.length&&!bsel&&!psel){$("kmsg").textContent="키워드를 하나 이상 선택한 뒤 추천 받기를 눌러 주세요.";return}
+  const base=psel?priceSorted:ranked;
+  const f=ks.length?(p=>ks.some(k=>p.t.includes(k))):(bsel?(p=>p.t.includes(bsel)||p.c===bsel):null);
+  list=f?base.filter(f):base;
+  sortMode=psel?"price":"taste";
+  mode=[psel?"가격 낮은 순":"",ks.length?ks.join("·"):bsel].filter(Boolean).join(" + ");
+  rules=[];seen=new Set();render();$("kwp").classList.add("hide");scrollTo({top:0,behavior:"smooth"});
+}
+$("kw").onclick=()=>{const p=$("kwp");p.classList.toggle("hide");if(!p.classList.contains("hide"))drawKw()};
+$("kwp").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-pl")){psel=!psel;drawKw()}
+  else if(b.dataset.b){bsel=bsel===b.dataset.b?"":b.dataset.b;ksel=new Set();drawKw()}
+  else if(b.dataset.k){ksel.has(b.dataset.k)?ksel.delete(b.dataset.k):ksel.add(b.dataset.k);drawKw()}
+  else if(b.id==="apply")applyKw();
+  else if(b.id==="all"){ksel=new Set();bsel="";psel=false;sortMode="taste";mode="";list=ranked;rules=[];seen=new Set();render();$("kwp").classList.add("hide")}
+};
+
+function renderHomeSummary(){
+  const top1=ranked[0];
+  $("home-summary").innerHTML=`
+    <div class="stat-card visit-item" data-home-top="${esc(top1.n)}" role="button" tabindex="0"><div class="stat-label">오늘 취향 일치 1위</div><div class="stat-val">${top1.n} · ${pct(sc(top1.t))}%</div><div class="meta">${kindOf(top1)} · 도보 ${walk(top1.d)}분</div></div>
+    <div class="stat-card"><div class="stat-label">선호 키워드</div><div class="stat-val">진한 육수 · 마라 · 굵은 면 · 불향</div><div class="meta">광진구 음식점 ${PL.length}곳 분석 중</div></div>
+    <div class="stat-card visit-item" data-go="saved" role="button" tabindex="0" title="저장 화면으로 이동"><div class="stat-label">저장한 맛집</div><div class="stat-val">${SAVED.length}곳 저장됨</div><div class="meta">${SAVED.length?SAVED[0].n+" 외 목록 확인 가능":"추천 카드에서 저장해 보세요"}</div></div>`;
+}
+
+$("home-summary").onclick=e=>{const c=e.target.closest("[data-home-top]");if(c)openPlaceInFind(c.dataset.homeTop,true)};
+$("home-summary").onkeydown=e=>{if(e.key!=="Enter"&&e.key!==" ")return;const c=e.target.closest("[data-home-top],[data-go]");if(!c)return;if(c.dataset.go){e.preventDefault();go(c.dataset.go)}else if(c.dataset.homeTop){e.preventDefault();openPlaceInFind(c.dataset.homeTop,true)}};
+function renderSaved(){
+  const box=$("v-saved");
+  if(!SAVED.length){
+    box.innerHTML=`<h2 style="margin:8px 0">저장한 음식점</h2><div class="card" style="margin:10px 0;text-align:center;padding:28px 16px"><p style="font-weight:700;margin:0 0 6px">아직 저장한 음식점이 없어요</p><p class="meta" style="margin:0 0 14px">추천 화면에서 마음에 드는 가게의 '저장' 버튼을 눌러 모아보세요.</p><button class="btn pri" style="max-width:200px" data-go="find">추천 보러 가기</button></div>`;
+    return;
+  }
+  const items=SAVED.map(item=>({item,p:ensurePlace(item.n)})).filter(x=>x.p);
+  box.innerHTML=`<h2 style="margin:8px 0">저장한 음식점 (${items.length})</h2>`+
+    items.map(({item,p})=>{
+      const tm=topM(p)[0];
+      return`<div class="card" style="margin:10px 0">
+        <div class="top"><div><span class="badge">${item.d} 저장</span><h2>${p.n}</h2><div class="meta">${p.addr||"주소 미등록"}</div></div><div class="match">취향 ${pct(sc(p.t))}%</div></div>
+        ${tm?`<div class="menu"><b>대표 ${tm.m[0]}</b> <span class="meta">${tm.m[1]?tm.m[1].toLocaleString()+"원":""}</span>${spice(tm.m,p)}</div>`:""}
+        <div class="tags">${status(p)}<span class="tag">도보 ${walk(p.d)}분 · ${p.d}m</span>${waitTag(p)}${p.avgPrice<999999?`<span class="tag price">평균 ${p.avgPrice.toLocaleString()}원</span>`:""}</div>
+        <p class="why">${why(p,false)}</p>
+        <div class="row"><button class="btn pri" data-open-saved="${p.n}">음식점 정보 보기</button><button class="btn" data-del-saved="${p.n}">저장 해제</button></div>
+      </div>`;
+    }).join("");
+}
+$("v-saved").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.openSaved)openPlaceInFind(b.dataset.openSaved,true);
+  else if(b.dataset.delSaved)toggleSave(b.dataset.delSaved);
+};
+
+const BASE=[["국희칼면대장",6,"12월 8일"],["소공주누들",3,"12월 3일"],["서북면옥",2,"12월 2일"],["우마이도",2,"11월 29일"],["대원칼국수",1,"11월 24일"]];
+function recent(){
+  const m={};BASE.forEach(([n,c,d])=>m[n]={c,d});PICKS.forEach(x=>{const r=m[x.n]||(m[x.n]={c:0,d:x.d});r.c++;r.d=x.d});
+  const a=Object.entries(m).sort((x,y)=>y[1].c-x[1].c),mx=a[0][1].c;
+  const tg={};let tot=0;a.forEach(([n,r])=>{const p=ensurePlace(n),t=p.t;tot+=r.c;new Set(t).forEach(k=>tg[k]=(tg[k]||0)+r.c)});
+  const pc=k=>Math.round((tg[k]||0)/tot*100),top=Object.entries(tg).filter(([k])=>!["면","기타","국물"].includes(k)).sort((x,y)=>y[1]-x[1]).slice(0,4).map(x=>x[0]);
+  const nx=ranked.find(p=>!m[p.n]&&p.d<=1000&&isOpen(p))||ranked.find(p=>!m[p.n]);
+  const ana=`<div class="card" style="margin:8px 0"><b>내 취향 분석</b><ul><li>최근 ${tot}번 방문 중 ${pc("국물")}%가 국물 요리였어요. 진하고 구수한 국물을 꾸준히 찾고 계세요.</li><li>${pc("굵은면")>=pc("냉면")?"쫄깃한 굵은 면을 가장 자주 고르셨어요.":"시원한 냉면 계열도 자주 찾으셨어요."} (굵은 면 ${pc("굵은면")}%, 냉면 ${pc("냉면")}%)</li>${nx?`<li>다음엔 ${nx.n}${jo(nx.n)==="을"?"은":"는"} 어때요? 취향 일치도 ${pct(sc(nx.t))}%예요.</li>`:""}</ul><div class="tags">${top.map(k=>`<span class="tag hit">${k}</span>`).join("")}</div></div>`;
+  $("v-recent").innerHTML='<h2 style="margin:8px 0">최근 방문</h2><p class="meta" style="margin:4px 0 8px">음식점을 누르면 상세 음식점 정보로 이동해요.</p>'+ana+a.map(([n,r])=>{
+    const p=ensurePlace(n);
+    return`<div class="card visit-item" data-visit-open="${n}" style="margin:8px 0">
+      <div class="top"><div><b>${n}</b> <span class="meta">· ${kindOf(p)} · ${p.d}m</span></div><span class="meta">${r.d}</span></div>
+      <div style="height:8px;border-radius:99px;background:var(--line);margin:8px 0 4px"><span style="display:block;height:8px;border-radius:99px;background:var(--orange);width:${r.c/mx*100}%"></span></div>
+      <div class="top"><span class="meta">${r.c}번 방문</span><span class="meta" style="color:var(--orange-deep);font-weight:700">정보 보기 ›</span></div>
+    </div>`;
+  }).join("");
+}
+$("v-recent").onclick=e=>{const item=e.target.closest("[data-visit-open]");if(item)openPlaceInFind(item.dataset.visitOpen,true)};
+
+/* 요즘 뜨는 키워드 (취향 반영 랜덤) */
+const TREND=[
+{n:"지로라멘",t:["라멘","진한육수","굵은면","걸쭉","돈골"],d:["국물: 돼지뼈·등지방 기반의 진하고 기름지며 짠 간장(쇼유) 육수","면: 칼국수처럼 투박하고 굵은 면발에 넉넉한 양","토핑: 산처럼 쌓인 숙주·양배추, 두툼한 차슈, 생마늘, 돼지 등기름(세아부라)"]},
+{n:"마라탕",t:["마라","맵다","국물"],d:["국물: 마라 향신료와 고추기름을 푼 얼얼하고 칼칼한 국물","재료: 채소·고기·당면·면을 골라 담아 함께 끓여요","맵기: 단계를 고를 수 있어 얼얼함 조절이 쉬워요"]},
+{n:"우육면",t:["면","국물","굵은면","구수","진한육수"],d:["국물: 소뼈와 향신료로 오래 우려낸 진하고 구수한 소고기 육수","면: 쫄깃하고 굵직한 수타풍 면발","고명: 푹 삶은 소고기 덩어리와 청경채"]},
+{n:"아부라소바",t:["라멘","걸쭉","아부라소바"],d:["소스: 간장 타레와 기름을 바닥에 깔아 꾸덕하게 비벼 먹는 국물 없는 라멘","면: 굵고 탄력 있는 면발","토핑: 차슈·달걀노른자·파, 식초와 라유로 맛을 바꿔 먹어요"]},
+{n:"쯔케멘",t:["라멘","걸쭉","굵은면","진한육수"],d:["국물: 면을 찍어 먹도록 진하고 걸쭉하게 졸인 농후한 육수","면: 차갑게 헹궈 탄력이 살아 있는 굵은 면","마무리: 다 먹고 육수를 부어 국물까지 즐기는 스프와리"]},
+{n:"규카츠",t:["고기","일식","돈까스"],d:["고기: 겉만 바삭하게 튀긴 소고기 안심·등심, 속은 촉촉한 미디엄레어","굽기: 작은 화로에 올려 취향대로 직접 익혀 먹어요","소스: 와사비·소금·특제 간장 소스를 번갈아 찍어 먹어요"]},
+{n:"훠궈",t:["마라","맵다","국물","중식"],d:["국물: 홍탕(마라)과 백탕(맑은 육수)을 반반 나눠 끓여요","재료: 얇게 썬 양고기·소고기, 채소, 두부, 당면을 데쳐 먹어요","소스: 땅콩·참깨 소스에 고수·마늘을 취향대로 섞어요"]},
+{n:"순대국밥",t:["국물","구수","진한육수","사골","밥"],d:["국물: 돼지뼈를 오래 고아 뽀얗고 구수한 육수","건더기: 순대·머릿고기·내장을 푸짐하게 담아요","먹는 법: 새우젓·들깨·다대기로 간을 맞추고 밥을 말아 먹어요"]}];
+const pickTrend=()=>{const c=TREND.filter(x=>x!==TR);return c[Math.floor(Math.random()*c.length)]};
+function renderTrend(){
+  if(!TR)TR=pickTrend();
+  const tp=70+hash(TR.n)%26,el=$("trend");
+  el.classList.remove("hide");
+  el.innerHTML=`<div class="card" style="background:var(--orange-soft);border-color:var(--orange-line)"><span class="badge adj">요즘 뜨는 키워드</span><h2>${TR.n}${jo(TR.n)==="을"?"은":"는"} 어때요?</h2><div class="meta" style="margin:2px 0 6px">비슷한 취향의 사람 중 <b style="color:var(--orange-deep)">${tp}%</b>가 선택했어요!</div><h3 style="margin-top:6px">${TR.n}이란?</h3><ul>${TR.d.map(x=>`<li>${x}</li>`).join("")}</ul><div class="row"><button class="btn" data-tr>다른 키워드 보기</button></div></div>`;
+}
+$("trend").onclick=e=>{if(e.target.closest("[data-tr]")){TR=pickTrend();renderTrend()}};
+
+function rank(){
+  if(!TR)TR=pickTrend();
+  const within1km=PL.filter(p=>p.d<=1000);
+  const a=(rankMode==="dist"?[...within1km].sort((x,y)=>x.d-y.d||sc(y.t)-sc(x.t)):[...within1km].sort((x,y)=>sc(y.t)-sc(x.t)||x.d-y.d)).slice(0,10);
+  const tp=Math.min(95,Math.max(70,pct(sc(TR.t))+10));
+  $("v-rank").innerHTML=
+    '<h2 style="margin:8px 0">1km 취향 랭킹</h2>'+
+    '<div class="sortbar">'+
+      `<button class="sortbtn ${rankMode==="taste"?"on":""}" data-rm="taste">1km 취향 랭킹</button>`+
+      `<button class="sortbtn ${rankMode==="dist"?"on":""}" data-rm="dist">거리순 정렬</button>`+
+    '</div>'+
+    a.map((p,i)=>`<button class="sim" data-r="${p.n}"><b>${i+1}</b> ${p.n} <span class="meta">${kindOf(p)} · ${p.d}m (도보 ${walk(p.d)}분) · 취향 ${pct(sc(p.t))}%${p.avgPrice<999999?" · 평균 "+p.avgPrice.toLocaleString()+"원":""}</span></button>`).join("");
+}
+$("v-rank").onclick=e=>{
+  if(e.target.closest("[data-tr]")){TR=pickTrend();rank();return}
+  const rm=e.target.closest("[data-rm]");
+  if(rm){rankMode=rm.dataset.rm;rank();return}
+  const b=e.target.closest("[data-r]");
+  if(b)openPlaceInFind(b.dataset.r,false);
+};
+
+/* 검색 */
+const norm=s=>s.toLowerCase().replace(/\s+/g,"");
+function doSearch(){
+  const q=$("q").value.trim();if(!q)return;
+  const names=[...new Set([...PL.map(p=>p.n),...Object.keys(INFO)])],nq=norm(q);
+  const ms=names.filter(n=>norm(n).includes(nq));
+  if(ms.length===1){openPlaceInFind(ms[0],true);return}
+  go("search");
+  $("v-search").innerHTML=ms.length
+    ?`<h2 style="margin:8px 0">'${esc(q)}' 검색 결과 (${ms.length})</h2>`+ms.map(n=>{const p=ensurePlace(n);return`<button class="sim" data-sr="${esc(n)}"><b>${esc(n)}</b> <span class="meta">${kindOf(p)} · ${p.addr}</span></button>`}).join("")
+    :`<div class="card" style="text-align:center;padding:34px 16px;margin:14px 0"><div style="font-size:34px" aria-hidden="true">🔍</div><p style="font-weight:800;font-size:16px;margin:8px 0 4px">현재 검색하신 내용의 음식점이 없습니다.</p><p class="meta" style="margin:0 0 14px">'${esc(q)}' 철자를 확인하거나 다른 이름으로 검색해 보세요.</p><button class="btn pri" style="max-width:200px" data-go="home">홈으로</button></div>`;
+}
+$("sbtn").onclick=doSearch;
+$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
+$("v-search").onclick=e=>{const b=e.target.closest("[data-sr]");if(b)openPlaceInFind(b.dataset.sr,true)};
+
+function go(v,skipGate){
+  activeView=v;
+  ["home","find","saved","recent","rank","search"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+  document.querySelectorAll(".bitem").forEach(b=>b.classList.toggle("on",b.dataset.go===v));
+  if(v==="home")renderHomeSummary();
+  if(v==="saved")renderSaved();
+  if(v==="recent")recent();
+  if(v==="rank"){TR=pickTrend();rank()}
+  if(v==="find"){if(skipGate){$("gate").classList.add("hide");$("trend").classList.add("hide");$("fmain").classList.remove("hide")}else showGate()}
+  scrollTo({top:0});
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+
+const mapSvg=n=>`<svg viewBox="0 0 360 260" style="width:100%;display:block;background:#f1efe8" role="img" aria-label="지도"><rect y="200" width="360" height="60" fill="#bcd9f2"/><rect x="230" y="150" width="90" height="40" rx="6" fill="#cfe8c8"/><path d="M0 120H360M0 60H360M90 0V200M200 0V200M300 0V150" stroke="#fff" stroke-width="12" fill="none"/><g fill="#d9d4c6"><rect x="104" y="72" width="84" height="36" rx="4"/><rect x="214" y="72" width="74" height="36" rx="4"/><rect x="14" y="72" width="64" height="36" rx="4"/><rect x="104" y="132" width="84" height="50" rx="4"/><rect x="14" y="132" width="64" height="50" rx="4"/></g><path d="M45 180V120H200V60H300" stroke="#f26a21" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="180" r="8" fill="#2f6fed" stroke="#fff" stroke-width="3"/><path d="M300 60l-10-22a12 12 0 1 1 20 0z" fill="#e53935"/><circle cx="300" cy="34" r="4" fill="#fff"/><text x="290" y="16" text-anchor="end" font-size="12" font-weight="700" fill="#1b2a33">${n}</text><text x="12" y="236" font-size="11" fill="#2f5f8a">중랑천</text><text x="108" y="114" font-size="10" fill="#7a7466">능동로</text><text x="56" y="200" font-size="10" fill="#2f6fed">현재 위치</text></svg>`;
+function openMap(p){
+  const e=$("map");e.classList.remove("hide");
+  e.innerHTML=`<div class="nv"><span style="background:#fff;color:var(--orange);border-radius:6px;padding:0 7px">N</span>네이버 지도<button class="btn" data-mc style="flex:none;width:auto;margin-left:auto;padding:4px 12px">닫기</button></div>${mapSvg(p.n)}<div class="kp" style="margin:12px"><b>${p.n}</b><div class="meta">${p.addr}</div><div class="meta">도보 ${walk(p.d)}분 · ${p.d}m</div><div class="row"><button class="btn pri" data-nav>길안내 시작</button></div></div>`;
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.mc!==undefined)$("map").classList.add("hide");
+  else if(b.dataset.nav!==undefined){b.textContent="길안내 중 · 도보 "+walk(picked.d)+"분 남음";b.disabled=true}
+};
+
+hist();
+updateSavedBadge();
+renderHomeSummary();
+render();
+go("home");
+</script>
+</body>
+</html>
